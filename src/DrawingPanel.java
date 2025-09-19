@@ -13,10 +13,9 @@ public class DrawingPanel extends JFrame implements ActionListener {
 
     private final int DOT_COUNT = 500;
     private final int ANCHOR_COUNT = 20;
+    private final float ANGLE_CHANGE_SPEED = 0.005f;
     private int[] dots;  // 1D array for optimization, goes like [p1_x, p1_y, p2_x, p2_y, ...]
     private int[] anchors;  // 1D array as well, amount of anchors should be less than DOT_COUNT and must be divisible
-
-    private final float ANGLE_CHANGE_SPEED = 0.005f;
     private float angleOffset = 0;
 
     private boolean epilepsyMode = false;
