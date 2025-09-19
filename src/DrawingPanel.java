@@ -7,7 +7,7 @@ import java.util.Random;
 public class DrawingPanel extends JFrame implements ActionListener {
     private final int FRAME_WIDTH = 1600;
     private final int FRAME_HEIGHT = 900;
-    private final int TIMER_DELAY = 250;
+    private final int TIMER_DELAY = 100;
     private final Timer timer = new Timer(TIMER_DELAY, this);
     private final Random RAND = new Random();
 
@@ -16,7 +16,7 @@ public class DrawingPanel extends JFrame implements ActionListener {
     private int[] dots;  // 1D array for optimization, goes like [p1_x, p1_y, p2_x, p2_y, ...]
     private int[] anchors;  // 1D array as well, amount of anchors should be less than DOT_COUNT and must be divisible
 
-    private final float ANGLE_CHANGE_SPEED = 0.01f;
+    private final float ANGLE_CHANGE_SPEED = 0.005f;
     private float angleOffset = 0;
 
     public DrawingPanel() {
