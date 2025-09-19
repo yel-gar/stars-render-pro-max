@@ -19,6 +19,10 @@ public class DrawingPanel extends JFrame implements ActionListener {
     private final float ANGLE_CHANGE_SPEED = 0.005f;
     private float angleOffset = 0;
 
+    private boolean epilepsyMode = false;
+    private boolean randomizeDotSize = false;
+    private int dotSize = 3;
+
     public DrawingPanel() {
         super();
         initDots();
@@ -31,15 +35,32 @@ public class DrawingPanel extends JFrame implements ActionListener {
         timer.start();
     }
 
+    public void enableEpilepsy() {
+        epilepsyMode = true;
+    }
+
+    public void setDotSize(int size) {
+        dotSize = size;
+    }
+
+    public void setRandomizeDotSize(boolean value) {
+        randomizeDotSize = value;
+    }
+
     @Override
     public void paint(Graphics g) {
         Graphics2D g2 = (Graphics2D) g;
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
 
-        g2.setColor(Color.WHITE);
+        if (!epilepsyMode) {
+            g2.setColor(Color.WHITE);
+        }
         int x, y;
         for (int i = 0; i < DOT_COUNT * 2; i += 2) {
+            if (epilepsyMode) {
+                g2.setColor(new Color(RAND.nextInt(256), RAND.nextInt(256), RAND.nextInt(256)));
+            }
             x = dots[i];
             y = dots[i + 1];
             // rotate relative to dot anchor
@@ -54,7 +75,12 @@ public class DrawingPanel extends JFrame implements ActionListener {
                 continue;
             }
 
-            g2.fillRect(x, y, 3, 3);
+            if (randomizeDotSize) {
+                var size = RAND.nextInt(1, 10);
+                g2.fillRect(x, y, size, size);
+            } else {
+                g2.fillRect(x, y, dotSize, dotSize);
+            }
         }
     }
 
