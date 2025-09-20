@@ -5,21 +5,24 @@ import java.awt.event.ActionListener;
 import java.util.Random;
 
 public class DrawingPanel extends JFrame implements ActionListener {
-    private final int FRAME_WIDTH = 1600;
+    private final int FRAME_WIDTH = 900;
     private final int FRAME_HEIGHT = 900;
     private final int TIMER_DELAY = 100;
     private final Timer timer = new Timer(TIMER_DELAY, this);
     private final Random RAND = new Random();
 
-    private final int DOT_COUNT = 500;
-    private final int ANCHOR_COUNT = 20;
-    private final float ANGLE_CHANGE_SPEED = 0.005f;
+
     private int[] dots;  // 1D array for optimization, goes like [p1_x, p1_y, p2_x, p2_y, ...]
     private int[] anchors;  // 1D array as well, amount of anchors should be less than DOT_COUNT and must be divisible
     private float angleOffset = 0;
 
+    private int anchorBoxSize = 300;
+    private int dotCount = 300;
+    private int anchorCount = 300;
+    private float angleChangeSpeed = 0.01f;
     private boolean epilepsyMode = false;
     private boolean randomizeDotSize = false;
+    private boolean drawAnchorLines = false;
     private int dotSize = 3;
 
     public DrawingPanel() {
@@ -34,8 +37,29 @@ public class DrawingPanel extends JFrame implements ActionListener {
         timer.start();
     }
 
+
+    public void setAnchorBoxSize(int anchorBoxSize) {
+        this.anchorBoxSize = anchorBoxSize;
+    }
+
+    public void setDotCount(int dotCount) {
+        this.dotCount = dotCount;
+    }
+
+    public void setAnchorCount(int anchorCount) {
+        this.anchorCount = anchorCount;
+    }
+
+    public void setAngleChangeSpeed(float angleChangeSpeed) {
+        this.angleChangeSpeed = angleChangeSpeed;
+    }
+
     public void enableEpilepsy() {
         epilepsyMode = true;
+    }
+
+    public void enableAnchorLines() {
+        drawAnchorLines = true;
     }
 
     public void setDotSize(int size) {
@@ -52,13 +76,12 @@ public class DrawingPanel extends JFrame implements ActionListener {
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
 
-        if (!epilepsyMode) {
-            g2.setColor(Color.WHITE);
-        }
         int x, y;
-        for (int i = 0; i < DOT_COUNT * 2; i += 2) {
+        for (int i = 0; i < dotCount * 2; i += 2) {
             if (epilepsyMode) {
                 g2.setColor(new Color(RAND.nextInt(256), RAND.nextInt(256), RAND.nextInt(256)));
+            } else {
+                g2.setColor(Color.WHITE);
             }
             x = dots[i];
             y = dots[i + 1];
@@ -70,9 +93,9 @@ public class DrawingPanel extends JFrame implements ActionListener {
             var rel_y = y - a_y;
             x = Math.toIntExact(Math.round(a_x + rel_x * Math.cos(angleOffset) - rel_y * Math.sin(angleOffset)));
             y = Math.toIntExact(Math.round(a_y + rel_x * Math.sin(angleOffset) + rel_y * Math.cos(angleOffset)));
-            if (x < 0 || x > FRAME_WIDTH || y < 0 || y > FRAME_HEIGHT) {
-                continue;
-            }
+//            if (x < 0 || x > FRAME_WIDTH || y < 0 || y > FRAME_HEIGHT) {
+//                continue;
+//            }
 
             if (randomizeDotSize) {
                 var size = RAND.nextInt(1, 10);
@@ -80,13 +103,18 @@ public class DrawingPanel extends JFrame implements ActionListener {
             } else {
                 g2.fillRect(x, y, dotSize, dotSize);
             }
+
+            if (drawAnchorLines) {
+                g2.setColor(new Color(255, 255, 255, 30));
+                g2.drawLine(a_x, a_y, x, y);
+            }
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getSource() == timer) {
-            angleOffset += ANGLE_CHANGE_SPEED;
+            angleOffset += angleChangeSpeed;
             if (angleOffset > Math.PI * 2) {
                 initAnchors();  // shuffle
                 angleOffset = 0;
@@ -96,18 +124,18 @@ public class DrawingPanel extends JFrame implements ActionListener {
     }
 
     private void initDots() {
-        dots = new int[DOT_COUNT * 2];
-        for (int i = 0; i < DOT_COUNT * 2; i += 2) {
+        dots = new int[dotCount * 2];
+        for (int i = 0; i < dotCount * 2; i += 2) {
             dots[i] = RAND.nextInt(FRAME_WIDTH);
             dots[i + 1] = RAND.nextInt(FRAME_HEIGHT);
         }
     }
 
     private void initAnchors() {
-        anchors = new int[ANCHOR_COUNT * 2];
-        for (int i = 0; i < ANCHOR_COUNT * 2; i += 2) {
-            anchors[i] = RAND.nextInt(FRAME_WIDTH);
-            anchors[i + 1] = RAND.nextInt(FRAME_HEIGHT);
+        anchors = new int[anchorCount * 2];
+        for (int i = 0; i < anchorCount * 2; i += 2) {
+            anchors[i] = RAND.nextInt(FRAME_WIDTH / 2 - anchorBoxSize, FRAME_WIDTH / 2 + anchorBoxSize);
+            anchors[i + 1] = RAND.nextInt(FRAME_HEIGHT / 2 - anchorBoxSize, FRAME_HEIGHT / 2 + anchorBoxSize);
         }
     }
 
@@ -116,6 +144,6 @@ public class DrawingPanel extends JFrame implements ActionListener {
      * @return Index of x coord in anchors array
      */
     private int getDotAnchor(int dotIndex) {
-        return (int) Math.floor((float) dotIndex / 2 * ((float) ANCHOR_COUNT / DOT_COUNT)) * 2;
+        return (int) Math.floor((float) dotIndex / 2 * ((float) anchorCount / dotCount)) * 2;
     }
 }
