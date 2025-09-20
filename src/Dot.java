@@ -15,10 +15,6 @@ public class Dot {
     private float sizeInterpolationFactor;
     private float sizeInterpolationSpeed;
 
-    public float getRotationFactor() {
-        return rotationFactor;
-    }
-
     public Dot(int x, int y, float colorInterpolationSpeed, float sizeInterpolationSpeed, float rotationFactor) {
         this.x = x;
         this.y = y;
@@ -27,6 +23,10 @@ public class Dot {
         this.colorInterpolationSpeed = colorInterpolationSpeed;
         this.sizeInterpolationSpeed = sizeInterpolationSpeed;
         this.rotationFactor = rotationFactor;
+    }
+
+    public float getRotationFactor() {
+        return rotationFactor;
     }
 
     public Color getColor() {

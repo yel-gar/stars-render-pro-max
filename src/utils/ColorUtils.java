@@ -1,7 +1,6 @@
 package utils;
 
 import java.awt.*;
-import java.awt.color.ColorSpace;
 import java.util.Random;
 
 public class ColorUtils {

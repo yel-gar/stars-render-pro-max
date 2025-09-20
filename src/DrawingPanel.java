@@ -10,13 +10,10 @@ public class DrawingPanel extends JFrame implements ActionListener {
     private final int TIMER_DELAY = 10;
     private final Timer timer = new Timer(TIMER_DELAY, this);
     private final Random RAND = new Random();
-
-
+    private final Canvas canvas;
     private Dot[] dots;
     private int[] anchors;  // 1D array as well, amount of anchors should be less than DOT_COUNT and must be divisible
     private float angleOffset = 0;
-    private final Canvas canvas;
-
     private int anchorBoxSize = 300;
     private int dotCount = 300;
     private int anchorCount = 300;
@@ -36,21 +33,26 @@ public class DrawingPanel extends JFrame implements ActionListener {
         canvas = new Canvas();
         canvas.setSize(FRAME_WIDTH, FRAME_HEIGHT);
         setContentPane(canvas);
+    }
 
+    public void start() {
         timer.start();
     }
 
 
     public void setAnchorBoxSize(int anchorBoxSize) {
         this.anchorBoxSize = anchorBoxSize;
+        initAnchors();
     }
 
     public void setDotCount(int dotCount) {
         this.dotCount = dotCount;
+        initDots();
     }
 
     public void setAnchorCount(int anchorCount) {
         this.anchorCount = anchorCount;
+        initAnchors();
     }
 
     public void setAngleChangeSpeed(float angleChangeSpeed) {
