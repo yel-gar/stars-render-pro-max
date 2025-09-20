@@ -15,11 +15,12 @@ public class DrawingPanel extends JFrame implements ActionListener {
     private int[] dots;  // 1D array for optimization, goes like [p1_x, p1_y, p2_x, p2_y, ...]
     private int[] anchors;  // 1D array as well, amount of anchors should be less than DOT_COUNT and must be divisible
     private float angleOffset = 0;
+    private final Canvas canvas;
 
     private int anchorBoxSize = 300;
     private int dotCount = 300;
     private int anchorCount = 300;
-    private float angleChangeSpeed = 0.01f;
+    private float angleChangeSpeed = 0.001f;
     private boolean epilepsyMode = false;
     private boolean randomizeDotSize = false;
     private boolean drawAnchorLines = false;
@@ -34,6 +35,11 @@ public class DrawingPanel extends JFrame implements ActionListener {
         setResizable(false);
         setVisible(true);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        canvas = new Canvas();
+        canvas.setSize(FRAME_WIDTH, FRAME_HEIGHT);
+        setContentPane(canvas);
+
         timer.start();
     }
 
@@ -71,47 +77,6 @@ public class DrawingPanel extends JFrame implements ActionListener {
     }
 
     @Override
-    public void paint(Graphics g) {
-        Graphics2D g2 = (Graphics2D) g;
-        g2.setColor(Color.BLACK);
-        g2.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
-
-        int x, y;
-        for (int i = 0; i < dotCount * 2; i += 2) {
-            if (epilepsyMode) {
-                g2.setColor(new Color(RAND.nextInt(256), RAND.nextInt(256), RAND.nextInt(256)));
-            } else {
-                g2.setColor(Color.WHITE);
-            }
-            x = dots[i];
-            y = dots[i + 1];
-            // rotate relative to dot anchor
-            var anchorIndex = getDotAnchor(i);
-            var a_x = anchors[anchorIndex];
-            var a_y = anchors[anchorIndex + 1];
-            var rel_x = x - a_x;
-            var rel_y = y - a_y;
-            x = Math.toIntExact(Math.round(a_x + rel_x * Math.cos(angleOffset) - rel_y * Math.sin(angleOffset)));
-            y = Math.toIntExact(Math.round(a_y + rel_x * Math.sin(angleOffset) + rel_y * Math.cos(angleOffset)));
-//            if (x < 0 || x > FRAME_WIDTH || y < 0 || y > FRAME_HEIGHT) {
-//                continue;
-//            }
-
-            if (randomizeDotSize) {
-                var size = RAND.nextInt(1, 10);
-                g2.fillRect(x, y, size, size);
-            } else {
-                g2.fillRect(x, y, dotSize, dotSize);
-            }
-
-            if (drawAnchorLines) {
-                g2.setColor(new Color(255, 255, 255, 30));
-                g2.drawLine(a_x, a_y, x, y);
-            }
-        }
-    }
-
-    @Override
     public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getSource() == timer) {
             angleOffset += angleChangeSpeed;
@@ -119,7 +84,7 @@ public class DrawingPanel extends JFrame implements ActionListener {
                 initAnchors();  // shuffle
                 angleOffset = 0;
             }
-            repaint();
+            canvas.repaint();
         }
     }
 
@@ -145,5 +110,50 @@ public class DrawingPanel extends JFrame implements ActionListener {
      */
     private int getDotAnchor(int dotIndex) {
         return (int) Math.floor((float) dotIndex / 2 * ((float) anchorCount / dotCount)) * 2;
+    }
+
+    class Canvas extends JPanel {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setColor(Color.BLACK);
+            g2.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
+
+            int x, y;
+            for (int i = 0; i < dotCount * 2; i += 2) {
+                if (epilepsyMode) {
+                    g2.setColor(new Color(RAND.nextInt(256), RAND.nextInt(256), RAND.nextInt(256)));
+                } else {
+                    g2.setColor(Color.WHITE);
+                }
+                x = dots[i];
+                y = dots[i + 1];
+                // rotate relative to dot anchor
+                var anchorIndex = getDotAnchor(i);
+                var a_x = anchors[anchorIndex];
+                var a_y = anchors[anchorIndex + 1];
+                var rel_x = x - a_x;
+                var rel_y = y - a_y;
+                x = Math.toIntExact(Math.round(a_x + rel_x * Math.cos(angleOffset) - rel_y * Math.sin(angleOffset)));
+                y = Math.toIntExact(Math.round(a_y + rel_x * Math.sin(angleOffset) + rel_y * Math.cos(angleOffset)));
+//            if (x < 0 || x > FRAME_WIDTH || y < 0 || y > FRAME_HEIGHT) {
+//                continue;
+//            }
+
+                if (randomizeDotSize) {
+                    var size = RAND.nextInt(1, 10);
+                    g2.fillRect(x, y, size, size);
+                } else {
+                    g2.fillRect(x, y, dotSize, dotSize);
+                }
+
+                if (drawAnchorLines) {
+                    g2.setColor(new Color(255, 255, 255, 30));
+                    g2.drawLine(a_x, a_y, x, y);
+                }
+            }
+        }
     }
 }
