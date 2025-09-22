@@ -17,6 +17,12 @@ public class DrawingPanel extends JFrame implements ActionListener {
     private int anchorBoxSize = 300;
     private int dotCount = 300;
     private int anchorCount = 300;
+
+    public void setMaxConnectDistance(int maxConnectDistance) {
+        this.maxConnectDistance = maxConnectDistance;
+    }
+
+    private int maxConnectDistance = 50;
     private float angleChangeSpeed = 0.001f;
     private boolean drawAnchorLines = false;
 
@@ -106,6 +112,7 @@ public class DrawingPanel extends JFrame implements ActionListener {
             int x, y;
             Dot dot;
             int size;
+            int[] remappedDots = new int[dotCount * 2];
             for (int i = 0; i < dotCount; i++) {
                 dot = dots[i];
                 g2.setColor(dot.getColor());
@@ -120,6 +127,8 @@ public class DrawingPanel extends JFrame implements ActionListener {
                 var offset = angleOffset * dot.getRotationFactor();
                 x = Math.toIntExact(Math.round(a_x + rel_x * Math.cos(offset) - rel_y * Math.sin(offset)));
                 y = Math.toIntExact(Math.round(a_y + rel_x * Math.sin(offset) + rel_y * Math.cos(offset)));
+                remappedDots[i * 2] = x;
+                remappedDots[i * 2 + 1] = y;
 
                 size = dot.getSize();
                 g2.fillRect(x, y, size, size);
@@ -127,6 +136,20 @@ public class DrawingPanel extends JFrame implements ActionListener {
                 if (drawAnchorLines) {
                     g2.setColor(new Color(255, 255, 255, 30));
                     g2.drawLine(a_x, a_y, x, y);
+                }
+            }
+
+            g2.setColor(new Color(255, 255, 255, 30));
+            int x2, y2;
+            for (int i = 0; i < dotCount * 2; i += 2) {
+                x = remappedDots[i];
+                y = remappedDots[i + 1];
+                for (int j = i + 2; j < dotCount * 2; j += 2) {
+                    x2 = remappedDots[j];
+                    y2 = remappedDots[j + 1];
+                    if (Math.sqrt(Math.pow(x2-x, 2) + Math.pow(y2-y, 2)) < maxConnectDistance) {
+                        g2.drawLine(x, y, x2, y2);
+                    }
                 }
             }
         }
