@@ -2,7 +2,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.image.BufferedImage;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 public class DrawingPanel extends JFrame implements ActionListener {
     private final int FRAME_WIDTH = 900;
@@ -140,22 +142,35 @@ public class DrawingPanel extends JFrame implements ActionListener {
                 remap[i + 1] = y;
             }
 
-            double minDist;
-            int color;
-            for (int i = 0; i < FRAME_WIDTH; i += PRECISION_STEP) {
-                for (int j = 0; j < FRAME_HEIGHT; j += PRECISION_STEP) {
-                    minDist = minDistance;
-                    for (int k = 0; k < dotCount * 2; k += 2) {
-                        x = remap[k];
-                        y = remap[k + 1];
-                        minDist = Math.min(minDist, Math.sqrt(Math.pow(x - i, 2) + Math.pow(y - j, 2)));
-                    }
-                    color = (int) ((minDist / minDistance) * 255);
+            // Create a buffered image for thread-safe pixel manipulation
+            BufferedImage buffer = new BufferedImage(FRAME_WIDTH, FRAME_HEIGHT, BufferedImage.TYPE_INT_RGB);
 
-                    g2.setColor(new Color(color, color, color));
-                    g2.drawRect(i, j, 1, 1);
+// Parallel processing of each row (y-coordinate)
+            IntStream.range(0, FRAME_HEIGHT).parallel().forEach(j -> {
+                for (int i = 0; i < FRAME_WIDTH; i++) {
+                    double minDist = minDistance;
+                    // Iterate over each dot to find the minimum distance
+                    for (int k = 0; k < dotCount * 2; k += 2) {
+                        double x1 = remap[k];
+                        double y1 = remap[k + 1];
+                        double dx = x1 - i;
+                        double dy = y1 - j;
+                        // Avoid Math.sqrt for comparison, use squared distance
+                        double squaredDist = dx * dx + dy * dy;
+                        if (squaredDist < minDist * minDist) {
+                            minDist = Math.sqrt(squaredDist);
+                        }
+                    }
+                    // Compute color value and clamp between 0-255
+                    int color = (int) ((minDist / minDistance) * 255);
+                    color = Math.min(255, Math.max(0, color));
+                    // Set RGB value directly in the buffer
+                    buffer.setRGB(i, j, new Color(0, color, color).getRGB());
                 }
-            }
+            });
+
+// Draw the buffered image in one operation
+            g2.drawImage(buffer, 0, 0, null);
         }
     }
 }
