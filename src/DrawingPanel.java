@@ -7,7 +7,8 @@ import java.util.Random;
 public class DrawingPanel extends JFrame implements ActionListener {
     private final int FRAME_WIDTH = 900;
     private final int FRAME_HEIGHT = 900;
-    private final int TIMER_DELAY = 100;
+    private final int TIMER_DELAY = 10;
+    private final int PRECISION_STEP = 4;
     private final Timer timer = new Timer(TIMER_DELAY, this);
     private final Random RAND = new Random();
 
@@ -20,6 +21,7 @@ public class DrawingPanel extends JFrame implements ActionListener {
     private int anchorBoxSize = 300;
     private int dotCount = 300;
     private int anchorCount = 300;
+    private int minDistance = 100;
     private float angleChangeSpeed = 0.001f;
     private boolean epilepsyMode = false;
     private boolean randomizeDotSize = false;
@@ -122,12 +124,8 @@ public class DrawingPanel extends JFrame implements ActionListener {
             g2.fillRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
 
             int x, y;
+            int[] remap = new int[dotCount * 2];
             for (int i = 0; i < dotCount * 2; i += 2) {
-                if (epilepsyMode) {
-                    g2.setColor(new Color(RAND.nextInt(256), RAND.nextInt(256), RAND.nextInt(256)));
-                } else {
-                    g2.setColor(Color.WHITE);
-                }
                 x = dots[i];
                 y = dots[i + 1];
                 // rotate relative to dot anchor
@@ -138,20 +136,24 @@ public class DrawingPanel extends JFrame implements ActionListener {
                 var rel_y = y - a_y;
                 x = Math.toIntExact(Math.round(a_x + rel_x * Math.cos(angleOffset) - rel_y * Math.sin(angleOffset)));
                 y = Math.toIntExact(Math.round(a_y + rel_x * Math.sin(angleOffset) + rel_y * Math.cos(angleOffset)));
-//            if (x < 0 || x > FRAME_WIDTH || y < 0 || y > FRAME_HEIGHT) {
-//                continue;
-//            }
+                remap[i] = x;
+                remap[i + 1] = y;
+            }
 
-                if (randomizeDotSize) {
-                    var size = RAND.nextInt(1, 10);
-                    g2.fillRect(x, y, size, size);
-                } else {
-                    g2.fillRect(x, y, dotSize, dotSize);
-                }
+            double minDist;
+            int color;
+            for (int i = 0; i < FRAME_WIDTH; i += PRECISION_STEP) {
+                for (int j = 0; j < FRAME_HEIGHT; j += PRECISION_STEP) {
+                    minDist = minDistance;
+                    for (int k = 0; k < dotCount * 2; k += 2) {
+                        x = remap[k];
+                        y = remap[k + 1];
+                        minDist = Math.min(minDist, Math.sqrt(Math.pow(x - i, 2) + Math.pow(y - j, 2)));
+                    }
+                    color = (int) ((minDist / minDistance) * 255);
 
-                if (drawAnchorLines) {
-                    g2.setColor(new Color(255, 255, 255, 30));
-                    g2.drawLine(a_x, a_y, x, y);
+                    g2.setColor(new Color(color, color, color));
+                    g2.drawRect(i, j, 1, 1);
                 }
             }
         }
